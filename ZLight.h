@@ -1820,12 +1820,13 @@ static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, floa
 {
     zlvec3 ndc = _ZlWorldToNdc(surPos, view, _ZL_SHADOW_MAP_PROJ);
 
-    if (ndc.x < -1 || +1 < ndc.x) return 0.0f;
-    if (ndc.y < -1 || +1 < ndc.y) return 0.0f;
-    // if (ndc.z < -1 || +1 < ndc.z) return 0.0f;
+    if (ndc.x < -1.0f || +1.0f < ndc.x) return 0.0f;
+    if (ndc.y < -1.0f || +1.0f < ndc.y) return 0.0f;
 
-    if (ndc.z < -1) return lum;
-    if (ndc.z > +1) return 0.0f;
+    // if (ndc.z < -1.0f) point is between near plane and apex
+    // return lum makes light source geometry lit
+    if (ndc.z < -1.0f) return lum;
+    if (ndc.z > +1.0f) return 0.0f;
 
     int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
     int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
@@ -1837,10 +1838,10 @@ static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, floa
 
     if (z1 < z2) return 0.0f;
 
-    float t;
-
     float dist1 = _ZlVector3Distance(surPos, lightPos);
     float dist2 = ZL_LIGHT_MAX_DIST;
+
+    float t;
     t = dist1 / dist2;
     t = t < 1 ? (1 - t) * lum : 0;
 
