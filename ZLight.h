@@ -499,6 +499,15 @@ static inline zlvec3 _ZlSpToNdc(zlvec3 v, int maxx, int maxy)
     v.y = -(v.y / maxy * 2 - 1);
     return v;
 }
+static inline zlvec3 _ZlTriangleNormal(zlvec3 p0, zlvec3 p1, zlvec3 p2)
+{
+    zlvec3 v0 = _ZlVector3Sub(p1, p0);
+    zlvec3 v1 = _ZlVector3Sub(p2, p0);
+    zlvec3 cross = _ZlVector3Cross(v0, v1);
+    assert(_ZlVector3LengthSqr(cross) != 0.0f);
+    zlvec3 normal = _ZlVector3Normalize(cross);
+    return normal;
+}
 static inline bool _ZlTriangleIsClockwise(zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
     zlvec3 d0 = _ZlVector3Sub(v1, v0);
