@@ -1832,6 +1832,15 @@ static inline void _ZlBitmapApplyDepthAdjustedInvert(zlbitmap* bitmap)
     }
 }
 
+static inline zlvec3 _ZlCalcSurPos(zlbitmap* bitmap, zlmat viewi, zlmat proji, int x, int y)
+{
+    int i = x + y * bitmap->width;
+    float z = bitmap->buffer[i];
+    zlvec3 sp = (zlvec3){ (float)x, (float)y, z };
+    zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
+    return _ZlNdcToWorld(ndc, viewi, proji);
+}
+
 static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, float* buffer, zlmat view)
 {
     zlvec3 ndc = _ZlWorldToNdc(surPos, view, _ZL_SHADOW_MAP_PROJ);
