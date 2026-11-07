@@ -34,6 +34,7 @@ applications, and to alter it and redistribute it freely, subject to the followi
 #define ZL_LIGHT_MAX_DIST 15
 #define ZL_SHADOW_MAP_SIZE 128
 #define ZL_SHADOW_MAP_BIAS 0.001f
+#define ZL_SHADOW_MAP_BIAS_SLOPE 0.05f
 
 #define _ZL_SHADOW_MAP_PROJ_MACRO(near, far) ((zlmat)\
 {{\
@@ -1872,6 +1873,43 @@ static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, floa
 
     return t;
 }
+static inline float _ZlCalcLight2(zlvec3 surPos, zlvec3 surNormal, float lum, zlvec3 lightPos, float* buffer, zlmat view)
+{
+    zlvec3 ndc = _ZlWorldToNdc(surPos, view, _ZL_SHADOW_MAP_PROJ);
+
+    if (ndc.x < -1.0f || +1.0f < ndc.x) return 0.0f;
+    if (ndc.y < -1.0f || +1.0f < ndc.y) return 0.0f;
+
+    // if (ndc.z < -1.0f) point is between near plane and apex
+    // return lum makes light source geometry lit
+    if (ndc.z < -1.0f) return lum;
+    if (ndc.z > +1.0f) return 0.0f;
+
+    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
+    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
+
+    int i = x + y * ZL_SHADOW_MAP_SIZE;
+
+    zlvec3 lightDir = _ZlVector3Normalize(_ZlVector3Sub(lightPos, surPos));
+    float ndotl = _ZlVector3Dot(surNormal, lightDir);
+    if (ndotl <= 0.0f) return 0.0f;
+
+    float bias = ZL_SHADOW_MAP_BIAS + ZL_SHADOW_MAP_BIAS_SLOPE * (1.0f - ndotl);
+
+    float z1 = buffer[i] + bias;
+    float z2 = ndc.z;
+
+    if (z1 < z2) return 0.0f;
+
+    float dist1 = _ZlVector3Distance(surPos, lightPos);
+    float dist2 = ZL_LIGHT_MAX_DIST;
+
+    float t;
+    t = dist1 / dist2;
+    t = t < 1 ? (1 - t) * lum : 0;
+
+    return t * ndotl;
+}
 static inline float _ZlCalcLightSpot(zlvec3 surPos, _zlSpotLight* light)
 {
     int sectorId = 0;
@@ -1911,6 +1949,45 @@ static inline float _ZlCalcLightSpot(zlvec3 surPos, _zlSpotLight* light)
 
     return t;
 }
+static inline float _ZlCalcLightSpot2(zlvec3 surPos, zlvec3 normal, _zlSpotLight* light)
+{
+    int sectorId = 0;
+    {
+        zlvec3 v = _ZlVector3Sub(surPos, light->pos);
+
+        float absx = fabsf(v.x);
+        float absy = fabsf(v.y);
+        float absz = fabsf(v.z);
+
+        float max; char axis;
+
+                        { max = absx; axis = 'x'; };
+        if (max < absy) { max = absy; axis = 'y'; };
+        if (max < absz) { max = absz; axis = 'z'; };
+
+        switch (axis)
+        {
+            case 'x': sectorId = v.x < 0 ? 0 : 1; break;
+            case 'y': sectorId = v.y < 0 ? 2 : 3; break;
+            case 'z': sectorId = v.z < 0 ? 4 : 5; break;
+        }
+    }
+
+    float t = 0;
+    {
+        switch (sectorId)
+        {
+            case 0: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->bufl, light->matl); break; }
+            case 1: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->bufr, light->matr); break; }
+            case 2: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->bufd, light->matd); break; }
+            case 3: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->bufu, light->matu); break; }
+            case 4: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->bufb, light->matb); break; }
+            case 5: { t = _ZlCalcLight2(surPos, normal, light->lum, light->pos, light->buff, light->matf); break; }
+        }
+    }
+
+    return t;
+}
 static inline float _ZlCalcLightLightData(zlvec3 surPos, _zlLightData* lightData)
 {
     float result = 0;
@@ -1920,6 +1997,23 @@ static inline float _ZlCalcLightLightData(zlvec3 surPos, _zlLightData* lightData
         _zlSpotLight* light = &lightData->lights[i];
 
         float t = _ZlCalcLightSpot(surPos, light);
+
+        result =
+        result > t ?
+        result : t;
+    }
+
+    return result;
+}
+static inline float _ZlCalcLightLightData2(zlvec3 surPos, zlvec3 normal, _zlLightData* lightData)
+{
+    float result = 0;
+
+    for (int i = 0; i < lightData->lightsc; i++)
+    {
+        _zlSpotLight* light = &lightData->lights[i];
+
+        float t = _ZlCalcLightSpot2(surPos, normal, light);
 
         result =
         result > t ?
@@ -1974,10 +2068,37 @@ static inline void _ZlApplyLight(zlbitmap* bitmap, _zlLightData* lightData)
         int i = x + y * bitmap->width;
         float z = bitmap->buffer[i];
         if (z == 1) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
-        zlvec3 sp = (zlvec3){ (float)x, (float)y, z };
-        zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
-        zlvec3 surPos = _ZlNdcToWorld(ndc, viewi, proji);
+
+        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
+
         float t = _ZlCalcLightLightData(surPos, lightData);
+        pixels[i] = _ZlColorCreateBwFloat(t);
+    }
+}
+static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightData)
+{
+    uint32_t* pixels = (uint32_t*)bitmap->buffer;
+
+    zlmat viewi = _ZlMatrixInvert(bitmap->view);
+    zlmat proji = _ZlMatrixInvert(bitmap->proj);
+
+    for (int y = 0; y < bitmap->height; y++)
+    for (int x = 0; x < bitmap->width;  x++)
+    {
+        int i = x + y * bitmap->width;
+        float z = bitmap->buffer[i];
+        if (z == 1.0f) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
+
+        int xn = x + 1 < bitmap->width  ? x + 1 : x - 1;
+        int yn = y + 1 < bitmap->height ? y + 1 : y - 1;
+
+        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
+        zlvec3 posDx = _ZlCalcSurPos(bitmap, viewi, proji, xn, y);
+        zlvec3 posDy = _ZlCalcSurPos(bitmap, viewi, proji, x, yn);
+
+        zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
+
+        float t = _ZlCalcLightLightData2(surPos, normal, lightData);
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
@@ -2012,6 +2133,10 @@ static inline void _ZlLightData1UpdateShadows(void (*draw)(zlbitmap* bitmap))
 static inline void _ZlLightData1ApplyLight(zlbitmap* bitmap)
 {
     _ZlApplyLight(bitmap, &_LightData1_data);
+}
+static inline void _ZlLightData1ApplyLightDiffuse(zlbitmap* bitmap)
+{
+    _ZlApplyLightDiffuse(bitmap, &_LightData1_data);
 }
 
 const zlvec3 _ZlModelCubeVerteces[8] =
@@ -2432,6 +2557,7 @@ static inline void ZlLightRemove()                                              
 static inline void ZlLightAdd(zlvec3 pos, float lum)                                                      { _ZlLightData1AddLight(pos, lum); }
 static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap))                                          { _ZlLightData1UpdateShadows(draw); }
 static inline void ZlLightApply(zlbitmap* bitmap)                                                         { _ZlLightData1ApplyLight(bitmap); }
+static inline void ZlLightApplyDiffuse(zlbitmap* bitmap)                                                  { _ZlLightData1ApplyLightDiffuse(bitmap); }
 
 // === Extra Draw ===
 static inline void ZlBitmapExtDrawGrid(zlbitmap* bitmap)                                                  { _ZlBitmapExtDrawGrid(bitmap); }

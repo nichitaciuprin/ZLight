@@ -89,6 +89,7 @@ static inline void ZlLightRemove();
 static inline void ZlLightAdd(zlvec3 pos, float lum);
 static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap));
 static inline void ZlLightApply(zlbitmap* bitmap);
+static inline void ZlLightApplyDiffuse(zlbitmap* bitmap);
 
 // === Extra Draw ===
 static inline void ZlBitmapExtDrawGrid(zlbitmap* bitmap);
