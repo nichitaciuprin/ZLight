@@ -71,7 +71,7 @@ typedef struct zlbitmap
     float* buffer;
 }
 zlbitmap;
-typedef struct _zlSpotLight
+typedef struct _zlPointLight
 {
     zlvec3 pos;
     float lum;
@@ -82,10 +82,10 @@ typedef struct _zlSpotLight
     float bufb[ZL_SHADOW_MAP_SIZE*ZL_SHADOW_MAP_SIZE]; zlmat matb;
     float buff[ZL_SHADOW_MAP_SIZE*ZL_SHADOW_MAP_SIZE]; zlmat matf;
 }
-_zlSpotLight;
+_zlPointLight;
 typedef struct _zlLightData
 {
-    _zlSpotLight* lights;
+    _zlPointLight* lights;
     int lightsc;
     int lightsmax;
 }
@@ -1910,7 +1910,7 @@ static inline float _ZlCalcLight2(zlvec3 surPos, zlvec3 surNormal, float lum, zl
 
     return t * ndotl;
 }
-static inline float _ZlCalcLightSpot(zlvec3 surPos, _zlSpotLight* light)
+static inline float _ZlCalcLightPoint(zlvec3 surPos, _zlPointLight* light)
 {
     int sectorId = 0;
     {
@@ -1949,7 +1949,7 @@ static inline float _ZlCalcLightSpot(zlvec3 surPos, _zlSpotLight* light)
 
     return t;
 }
-static inline float _ZlCalcLightSpot2(zlvec3 surPos, zlvec3 normal, _zlSpotLight* light)
+static inline float _ZlCalcLightPoint2(zlvec3 surPos, zlvec3 normal, _zlPointLight* light)
 {
     int sectorId = 0;
     {
@@ -1994,9 +1994,9 @@ static inline float _ZlCalcLightLightData(zlvec3 surPos, _zlLightData* lightData
 
     for (int i = 0; i < lightData->lightsc; i++)
     {
-        _zlSpotLight* light = &lightData->lights[i];
+        _zlPointLight* light = &lightData->lights[i];
 
-        float t = _ZlCalcLightSpot(surPos, light);
+        float t = _ZlCalcLightPoint(surPos, light);
 
         result =
         result > t ?
@@ -2011,9 +2011,9 @@ static inline float _ZlCalcLightLightData2(zlvec3 surPos, zlvec3 normal, _zlLigh
 
     for (int i = 0; i < lightData->lightsc; i++)
     {
-        _zlSpotLight* light = &lightData->lights[i];
+        _zlPointLight* light = &lightData->lights[i];
 
-        float t = _ZlCalcLightSpot2(surPos, normal, light);
+        float t = _ZlCalcLightPoint2(surPos, normal, light);
 
         result =
         result > t ?
@@ -2022,7 +2022,7 @@ static inline float _ZlCalcLightLightData2(zlvec3 surPos, zlvec3 normal, _zlLigh
 
     return result;
 }
-static inline void _ZlUpdateShadows(void (*draw)(zlbitmap* bitmap), _zlSpotLight* light)
+static inline void _ZlUpdateShadows(void (*draw)(zlbitmap* bitmap), _zlPointLight* light)
 {
     zlvec3 eye = _ZlVector3Neg(light->pos);
     zlmat mat = _ZlMatrixTranslate(eye);
@@ -2115,10 +2115,10 @@ static inline void _ZlLightData1AddLight(zlvec3 pos, float lum)
     if (_LightData1_data.lightsmax < size)
     {
         _LightData1_data.lightsmax = size * 2;
-        _LightData1_data.lights = (_zlSpotLight*)realloc(_LightData1_data.lights, _LightData1_data.lightsmax*sizeof(_zlSpotLight));
+        _LightData1_data.lights = (_zlPointLight*)realloc(_LightData1_data.lights, _LightData1_data.lightsmax*sizeof(_zlPointLight));
     }
 
-    _zlSpotLight* light = &_LightData1_data.lights[_LightData1_data.lightsc];
+    _zlPointLight* light = &_LightData1_data.lights[_LightData1_data.lightsc];
 
     light->pos = pos;
     light->lum = lum;
