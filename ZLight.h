@@ -2062,12 +2062,15 @@ static inline void _ZlApplyLight(zlbitmap* bitmap, _zlLightData* lightData)
     zlmat viewi = _ZlMatrixInvert(bitmap->view);
     zlmat proji = _ZlMatrixInvert(bitmap->proj);
 
-    for (int y = 0; y < bitmap->height; y++)
-    for (int x = 0; x < bitmap->width;  x++)
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    for (int y = 0; y < h; y++)
+    for (int x = 0; x < w; x++)
     {
-        int i = x + y * bitmap->width;
-        float z = bitmap->buffer[i];
-        if (z == 1) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
+        int i = x + y * w;
+
+        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
 
         zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
 
@@ -2089,8 +2092,8 @@ static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightDat
     for (int x = 0; x < w-1; x++)
     {
         int i = x + y * w;
-        float z = bitmap->buffer[i];
-        if (z == 1.0f) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
+
+        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
 
         zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x,   y);
         zlvec3 posDx  = _ZlCalcSurPos(bitmap, viewi, proji, x+1, y);
