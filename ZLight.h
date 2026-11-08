@@ -2092,9 +2092,9 @@ static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightDat
         float z = bitmap->buffer[i];
         if (z == 1.0f) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
 
-        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
-        zlvec3 posDx = _ZlCalcSurPos(bitmap, viewi, proji, x + 1, y);
-        zlvec3 posDy = _ZlCalcSurPos(bitmap, viewi, proji, x, y + 1);
+        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x,   y);
+        zlvec3 posDx  = _ZlCalcSurPos(bitmap, viewi, proji, x+1, y);
+        zlvec3 posDy  = _ZlCalcSurPos(bitmap, viewi, proji, x,   y+1);
 
         zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
 
