@@ -34,7 +34,7 @@ applications, and to alter it and redistribute it freely, subject to the followi
 #define ZL_LIGHT_MAX_DIST 15
 #define ZL_SHADOW_MAP_SIZE 128
 #define ZL_SHADOW_MAP_BIAS 0.001f
-#define ZL_SHADOW_MAP_BIAS_SLOPE 0.05f
+#define ZL_SHADOW_MAP_BIAS_SLOPE 0.020f
 
 #define _ZL_SHADOW_MAP_PROJ_MACRO(near, far) ((zlmat)\
 {{\
