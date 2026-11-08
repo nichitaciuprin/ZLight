@@ -2082,25 +2082,29 @@ static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightDat
     zlmat viewi = _ZlMatrixInvert(bitmap->view);
     zlmat proji = _ZlMatrixInvert(bitmap->proj);
 
-    for (int y = 0; y < bitmap->height; y++)
-    for (int x = 0; x < bitmap->width;  x++)
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    for (int y = 0; y < h-1; y++)
+    for (int x = 0; x < w-1; x++)
     {
-        int i = x + y * bitmap->width;
+        int i = x + y * w;
         float z = bitmap->buffer[i];
         if (z == 1.0f) { pixels[i] = _ZlColorCreateBwFloat(0); continue; }
 
-        int xn = x + 1 < bitmap->width  ? x + 1 : x - 1;
-        int yn = y + 1 < bitmap->height ? y + 1 : y - 1;
-
         zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
-        zlvec3 posDx = _ZlCalcSurPos(bitmap, viewi, proji, xn, y);
-        zlvec3 posDy = _ZlCalcSurPos(bitmap, viewi, proji, x, yn);
+        zlvec3 posDx = _ZlCalcSurPos(bitmap, viewi, proji, x + 1, y);
+        zlvec3 posDy = _ZlCalcSurPos(bitmap, viewi, proji, x, y + 1);
 
         zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
 
         float t = _ZlCalcLightLightData2(surPos, normal, lightData);
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
+
+    // hides problem with last row and column
+    for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
+    for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
 }
 
 _zlLightData _LightData1_data = {};
