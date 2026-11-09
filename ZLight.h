@@ -2218,6 +2218,71 @@ static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightDat
     for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
     for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
 }
+static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightData)
+{
+    uint32_t* pixels = (uint32_t*)bitmap->buffer;
+
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    zlmat viewi = _ZlMatrixInvert(bitmap->view);
+    zlmat proji = _ZlMatrixInvert(bitmap->proj);
+
+    static zlvec3* positions = (zlvec3*)malloc(1);
+    {
+        static int w_ = 0;
+        static int h_ = 0;
+        if (w_ != w || h_ != h)
+        {
+            w_ = w;
+            h_ = h;
+            free(positions);
+            positions = (zlvec3*)malloc(sizeof(zlvec3)*bitmap->width*bitmap->height);
+        }
+
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            int i = x + y * w;
+            float z = bitmap->buffer[i];
+            zlvec3 sp = (zlvec3){ (float)x, (float)y, z };
+            zlvec3 ndc = _ZlSpToNdc(sp, w-1, h-1);
+            zlvec4 p = { ndc.x, ndc.y, ndc.z, 1.0f };
+            p = _ZlMatrixMultiply4L(p, proji);
+            p.x /= p.w;
+            p.y /= p.w;
+            p.z /= p.w;
+            p.w = 1.0f;
+            p = _ZlMatrixMultiply4L(p, viewi);
+            positions[i] = { p.x, p.y, p.z };
+        }
+    }
+
+    for (int y = 0; y < h-1; y++)
+    for (int x = 0; x < w-1; x++)
+    {
+        int i = x + y * w;
+
+        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
+
+        float ndotl;
+
+        #define GETPOS(x,y) (positions[(x)+(y)*w])
+        zlvec3 surPos = GETPOS(x+0, y+0);
+        zlvec3 posDx  = GETPOS(x+1, y+0);
+        zlvec3 posDy  = GETPOS(x+0, y+1);
+        #undef GETPOS
+
+        zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
+
+        float t = _ZlCalcLightLightData2(surPos, normal, lightData);
+        pixels[i] = _ZlColorCreateBwFloat(t);
+    }
+
+    // hides problem with last row and column
+    for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
+    for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
+}
 
 _zlLightData _LightData1_data = {};
 static inline void _ZlLightData1RemoveLight()
@@ -2253,6 +2318,10 @@ static inline void _ZlLightData1ApplyLight(zlbitmap* bitmap)
 static inline void _ZlLightData1ApplyLightDiffuse(zlbitmap* bitmap)
 {
     _ZlApplyLightDiffuse(bitmap, &_LightData1_data);
+}
+static inline void _ZlLightData1ApplyLightDiffuse2(zlbitmap* bitmap)
+{
+    _ZlApplyLightDiffuse2(bitmap, &_LightData1_data);
 }
 
 const zlvec3 _ZlModelCubeVerteces[8] =
@@ -2676,6 +2745,7 @@ static inline void ZlLightAdd(zlvec3 pos, float lum)                            
 static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap))                                          { _ZlLightData1UpdateShadows(draw); }
 static inline void ZlLightApply(zlbitmap* bitmap)                                                         { _ZlLightData1ApplyLight(bitmap); }
 static inline void ZlLightApplyDiffuse(zlbitmap* bitmap)                                                  { _ZlLightData1ApplyLightDiffuse(bitmap); }
+static inline void ZlLightApplyDiffuse2(zlbitmap* bitmap)                                                 { _ZlLightData1ApplyLightDiffuse2(bitmap); }
 
 // === Extra Draw ===
 static inline void ZlBitmapExtDrawGrid(zlbitmap* bitmap)                                                  { _ZlBitmapExtDrawGrid(bitmap); }
