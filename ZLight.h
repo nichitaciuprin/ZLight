@@ -1841,6 +1841,115 @@ static inline zlvec3 _ZlCalcSurPos(zlbitmap* bitmap, zlmat viewi, zlmat proji, i
     zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
     return _ZlNdcToWorld(ndc, viewi, proji);
 }
+static inline void _ZlBitmapApplyDepthAdjustedInvertDiffuse(zlbitmap* bitmap)
+{
+    uint32_t* pixels = (uint32_t*)bitmap->buffer;
+
+    zlmat viewi = _ZlMatrixIdentity();
+    zlmat proji = _ZlMatrixInvert(bitmap->proj);
+
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    for (int y = 0; y < h-1; y++)
+    for (int x = 0; x < w-1; x++)
+    {
+        int i = x + y * w;
+
+        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
+
+        float t = bitmap->buffer[i];
+        t = (t + 1) / 2;
+        t = 1 - t;
+        t *= bitmap->neari;
+        t = _ZlMathClamp(t, 0, 1);
+
+        float ndotl;
+        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x+0, y+0);
+        zlvec3 posDx  = _ZlCalcSurPos(bitmap, viewi, proji, x+1, y+0);
+        zlvec3 posDy  = _ZlCalcSurPos(bitmap, viewi, proji, x+0, y+1);
+        zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
+        zlvec3 lightDir = _ZlVector3Normalize(_ZlVector3Neg(surPos));
+        ndotl = _ZlVector3Dot(normal, lightDir);
+        ndotl = ndotl > 0.0f ? ndotl : 0.0f;
+
+        pixels[i] = _ZlColorCreateBwFloat(t * ndotl);
+    }
+
+    // hides problem with last row and column
+    for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
+    for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
+}
+static inline void _ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)
+{
+    uint32_t* pixels = (uint32_t*)bitmap->buffer;
+
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    static zlvec3* positions = (zlvec3*)malloc(1);
+    {
+        static int w_ = 0;
+        static int h_ = 0;
+        if (w_ != w || h_ != h)
+        {
+            w_ = w;
+            h_ = h;
+            free(positions);
+            positions = (zlvec3*)malloc(sizeof(zlvec3)*bitmap->width*bitmap->height);
+        }
+
+        zlmat proji = _ZlMatrixInvert(bitmap->proj);
+
+        for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            int i = x + y * w;
+            float z = bitmap->buffer[i];
+            zlvec3 sp = (zlvec3){ (float)x, (float)y, z };
+            zlvec3 ndc = _ZlSpToNdc(sp, w-1, h-1);
+            zlvec4 p = { ndc.x, ndc.y, ndc.z, 1.0f };
+            p = _ZlMatrixMultiply4L(p, proji);
+            p.x /= p.w;
+            p.y /= p.w;
+            p.z /= p.w;
+            positions[i] = { p.x, p.y, p.z };
+        }
+    }
+
+    for (int y = 0; y < h-1; y++)
+    for (int x = 0; x < w-1; x++)
+    {
+        int i = x + y * w;
+
+        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
+
+        float t = bitmap->buffer[i];
+        t = (t + 1) / 2;
+        t = 1 - t;
+        t *= bitmap->neari;
+        t = _ZlMathClamp(t, 0, 1);
+
+        float ndotl;
+
+        #define GETPOS(x,y) (positions[(x)+(y)*w])
+        zlvec3 surPos = GETPOS(x+0, y+0);
+        zlvec3 posDx  = GETPOS(x+1, y+0);
+        zlvec3 posDy  = GETPOS(x+0, y+1);
+        #undef GETPOS
+
+        zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
+        zlvec3 lightDir = _ZlVector3Normalize(_ZlVector3Neg(surPos));
+        ndotl = _ZlVector3Dot(normal, lightDir);
+        ndotl = ndotl > 0.0f ? ndotl : 0.0f;
+
+        pixels[i] = _ZlColorCreateBwFloat(t * ndotl);
+    }
+
+    // hides problem with last row and column
+    for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
+    for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
+}
 
 static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, float* buffer, zlmat view)
 {
@@ -2558,6 +2667,8 @@ static inline void ZlBitmapApplyDepth(zlbitmap* bitmap)                         
 static inline void ZlBitmapApplyDepthInvert(zlbitmap* bitmap)                                             { _ZlBitmapApplyDepthInvert(bitmap); }
 static inline void ZlBitmapApplyDepthAdjusted(zlbitmap* bitmap)                                           { _ZlBitmapApplyDepthAdjusted(bitmap); }
 static inline void ZlBitmapApplyDepthAdjustedInvert(zlbitmap* bitmap)                                     { _ZlBitmapApplyDepthAdjustedInvert(bitmap); }
+static inline void ZlBitmapApplyDepthAdjustedInvertDiffuse(zlbitmap* bitmap)                              { _ZlBitmapApplyDepthAdjustedInvertDiffuse(bitmap); }
+static inline void ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)                             { _ZlBitmapApplyDepthAdjustedInvertDiffuse2(bitmap); }
 
 // === Light and Shadow ===
 static inline void ZlLightRemove()                                                                        { _ZlLightData1RemoveLight(); }
