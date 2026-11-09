@@ -440,8 +440,8 @@ static inline zlmat _ZlMatrixProjOrthographic(float width, float height, float n
 }
 static inline zlmat _ZlMatrixProjPerspective1(float width, float height, float near, float far)
 {
-    float x = (near*2) / (near*2/width*height);
-    float y = 1;
+    float y = 1.0f;
+    float x = height / width;
     float z = (far+near) / (far-near);
     float o = (near*2*far) / (far-near);
     return (zlmat)
@@ -454,16 +454,15 @@ static inline zlmat _ZlMatrixProjPerspective1(float width, float height, float n
 }
 static inline zlmat _ZlMatrixProjPerspective2(float width, float height, float near, float far, float fov)
 {
-    float ratio = width / height;
-    float h = 1.0f / tanf(fov / 2);
-    float w = h / ratio;
-    float a = far / (far - near);
-    float o = a * near;
+    float y = 1.0f / tanf(fov / 2.0f);
+    float x = y * height / width;
+    float z = (far+near) / (far-near);
+    float o = (near*2*far) / (far-near);
     return (zlmat)
     {{
-        { w,  0,  0,  0 },
-        { 0,  h,  0,  0 },
-        { 0,  0,  a,  1 },
+        { x,  0,  0,  0 },
+        { 0,  y,  0,  0 },
+        { 0,  0,  z,  1 },
         { 0,  0, -o,  0 }
     }};
 }
