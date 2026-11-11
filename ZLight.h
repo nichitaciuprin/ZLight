@@ -26,10 +26,7 @@ applications, and to alter it and redistribute it freely, subject to the followi
 #include <float.h>
 #include <math.h>
 
-#define _ZL_PI        (float)3.14159265358979323846
-#define _ZL_PI_MUL_2  (float)6.28318530717958647692
-#define _ZL_PI_DIV_2  (float)1.57079632679489661923
-#define _ZL_PI_DIV_4  (float)0.78539816339744830961
+#define _ZL_PI 3.14159265358979323846f
 
 #define ZL_LIGHT_MAX_DIST 15
 #define ZL_SHADOW_MAP_SIZE 128
@@ -556,12 +553,12 @@ static inline float _ZlTriangleBarycentric(zlvec3 v0, zlvec3 v1, zlvec3 v2, floa
 static inline bool _ZlHiden(zlvec3 pos, float radius, zlmat view, float far)
 {
     zlvec3 pos2 = _ZlMatrixMultiply3L(pos, view);
-    if (pos2.z < -radius)                                   return true;
-    if (pos2.z > +radius + far)                             return true;
-    if (_ZlVector3RotateY(pos2, -_ZL_PI_DIV_4).x < -radius) return true;
-    if (_ZlVector3RotateY(pos2, +_ZL_PI_DIV_4).x > +radius) return true;
-    if (_ZlVector3RotateX(pos2, +_ZL_PI_DIV_4).y < -radius) return true;
-    if (_ZlVector3RotateX(pos2, -_ZL_PI_DIV_4).y > +radius) return true;
+    if (pos2.z < -radius)                                 return true;
+    if (pos2.z > +radius + far)                           return true;
+    if (_ZlVector3RotateY(pos2, -_ZL_PI / 4).x < -radius) return true;
+    if (_ZlVector3RotateY(pos2, +_ZL_PI / 4).x > +radius) return true;
+    if (_ZlVector3RotateX(pos2, +_ZL_PI / 4).y < -radius) return true;
+    if (_ZlVector3RotateX(pos2, -_ZL_PI / 4).y > +radius) return true;
     return false;
 }
 static inline bool _ZlClipPoint(zlvec4 p)
@@ -2135,12 +2132,12 @@ static inline void _ZlUpdateShadows(void (*draw)(zlbitmap* bitmap), _zlPointLigh
     zlvec3 eye = _ZlVector3Neg(light->pos);
     zlmat mat = _ZlMatrixTranslate(eye);
 
-    light->matf = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI_DIV_2*0));
-    light->matr = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI_DIV_2*1));
-    light->matb = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI_DIV_2*2));
-    light->matl = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI_DIV_2*3));
-    light->matu = _ZlMatrixMultiply(mat, _ZlMatrixRotateX(-_ZL_PI_DIV_2));
-    light->matd = _ZlMatrixMultiply(mat, _ZlMatrixRotateX(+_ZL_PI_DIV_2));
+    light->matf = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI/2 * 0));
+    light->matr = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI/2 * 1));
+    light->matb = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI/2 * 2));
+    light->matl = _ZlMatrixMultiply(mat, _ZlMatrixRotateY(_ZL_PI/2 * 3));
+    light->matu = _ZlMatrixMultiply(mat, _ZlMatrixRotateX(-_ZL_PI/2));
+    light->matd = _ZlMatrixMultiply(mat, _ZlMatrixRotateX(+_ZL_PI/2));
 
     zlbitmap bf; bf.buffer = light->buff; bf.view = light->matf;
     zlbitmap br; br.buffer = light->bufr; br.view = light->matr;
