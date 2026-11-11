@@ -1912,7 +1912,7 @@ static inline void _ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)
             p.x /= p.w;
             p.y /= p.w;
             p.z /= p.w;
-            positions[i] = { p.x, p.y, p.z };
+            positions[i] = (zlvec3){ p.x, p.y, p.z };
         }
     }
 
@@ -2253,7 +2253,7 @@ static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightDa
             p.z /= p.w;
             p.w = 1.0f;
             p = _ZlMatrixMultiply4L(p, viewi);
-            positions[i] = { p.x, p.y, p.z };
+            positions[i] = (zlvec3){ p.x, p.y, p.z };
         }
     }
 
