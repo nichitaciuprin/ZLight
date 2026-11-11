@@ -1886,7 +1886,7 @@ static inline void _ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)
     int w = bitmap->width;
     int h = bitmap->height;
 
-    static zlvec3* positions = (zlvec3*)malloc(1);
+    static zlvec3* positions;
     {
         static int w_ = 0;
         static int h_ = 0;
@@ -2227,7 +2227,7 @@ static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightDa
     zlmat viewi = _ZlMatrixInvert(bitmap->view);
     zlmat proji = _ZlMatrixInvert(bitmap->proj);
 
-    static zlvec3* positions = (zlvec3*)malloc(1);
+    static zlvec3* positions;
     {
         static int w_ = 0;
         static int h_ = 0;
