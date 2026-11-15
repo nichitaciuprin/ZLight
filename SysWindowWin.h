@@ -8,6 +8,10 @@
 
 #include "WinDefMin.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct SysWindow
 {
     HWND       hwnd;
@@ -644,3 +648,7 @@ bool SysWindowKeyPressedDOWN    (SysWindow* instance) { return instance->keystat
 bool SysWindowKeyPressedRIGHT   (SysWindow* instance) { return instance->keystates_new[(int)VK_RIGHT]   == true && instance->keystates_old[(int)VK_RIGHT]   == false; }
 bool SysWindowKeyPressedLBUTTON (SysWindow* instance) { return instance->keystates_new[(int)VK_LBUTTON] == true && instance->keystates_old[(int)VK_LBUTTON] == false; }
 bool SysWindowKeyPressedRBUTTON (SysWindow* instance) { return instance->keystates_new[(int)VK_RBUTTON] == true && instance->keystates_old[(int)VK_RBUTTON] == false; }
+
+#ifdef __cplusplus
+}
+#endif

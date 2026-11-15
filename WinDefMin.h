@@ -3,6 +3,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef unsigned char BYTE;
 typedef unsigned short WORD;
 typedef unsigned long DWORD;
@@ -232,3 +236,7 @@ WINBASEAPI HANDLE    WINAPI GetCurrentThread(VOID);
 WINBASEAPI HANDLE    WINAPI CreateThread(LPSECURITY_ATTRIBUTES lpThreadAttributes, SIZE_T dwStackSize, LPTHREAD_START_ROUTINE lpStartAddress, LPVOID lpParameter, DWORD dwCreationFlags, LPDWORD lpThreadId);
 WINBASEAPI int       WINAPI GetThreadPriority(HANDLE hThread);
 WINBASEAPI WINBOOL   WINAPI SetThreadPriority(HANDLE hThread, int nPriority);
+
+#ifdef __cplusplus
+}
+#endif

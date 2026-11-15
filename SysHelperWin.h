@@ -8,6 +8,10 @@
 
 #include "WinDefMin.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 static FILETIME idleOld = {};
 static FILETIME idleNew = {};
 static FILETIME userOld = {};
@@ -153,3 +157,7 @@ void SysHelperSetCurentThreadPriorityCritical()
 {
     SetThreadPriority(GetCurrentThread(), 15);
 }
+
+#ifdef __cplusplus
+}
+#endif
