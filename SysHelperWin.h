@@ -126,7 +126,7 @@ void SysHelperHaltLoop(long timestep)
 }
 
 bool EscThreadCreated = false;
-DWORD WINAPI EscThread()
+DWORD WINAPI EscThread(void*)
 {
     while (!(GetKeyState(VK_ESCAPE) & 0x8000)) { SysHelperHalt(100); };
     printf("EXITED BY ESC THREAD\n");
