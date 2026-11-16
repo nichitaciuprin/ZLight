@@ -514,12 +514,6 @@ static inline bool _ZlTriangleIsClockwise(zlvec3 v0, zlvec3 v1, zlvec3 v2)
 }
 static inline bool _ZlTriangleIsInside(zlvec3 v0, zlvec3 v1, zlvec3 v2, float x, float y)
 {
-    // by half-plane
-
-    // https://stackoverflow.com/questions/2049582/how-to-determine-if-a-point-is-in-a-2d-triangle
-    // In general, the simplest (and quite optimal) algorithm is
-    // checking on which side of the half-plane created by the edges the point is.
-
     float d0 = (x - v1.x) * (v0.y - v1.y) - (v0.x - v1.x) * (y - v1.y);
     float d1 = (x - v2.x) * (v1.y - v2.y) - (v1.x - v2.x) * (y - v2.y);
     float d2 = (x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
@@ -528,6 +522,9 @@ static inline bool _ZlTriangleIsInside(zlvec3 v0, zlvec3 v1, zlvec3 v2, float x,
     bool pos = (d0 > 0) || (d1 > 0) || (d2 > 0);
 
     return !(neg && pos);
+
+    // if triangle counterclockwise
+    // return (d0 >= 0 && d1 >= 0 && d2 >= 0);
 }
 static inline float _ZlTriangleBarycentric(zlvec3 v0, zlvec3 v1, zlvec3 v2, float x, float y)
 {
