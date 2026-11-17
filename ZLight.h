@@ -1775,6 +1775,32 @@ static inline void _ZlBitmapApplyDepth(zlbitmap* bitmap)
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
+static inline void _ZlBitmapApplyDepthLinear(zlbitmap* bitmap, float maxDist)
+{
+    float* zbuffer = (float*)bitmap->buffer;
+    uint32_t* pixels = (uint32_t*)bitmap->buffer;
+
+    zlmat viewi = _ZlMatrixIdentity();
+    zlmat proji = _ZlMatrixInvert(bitmap->proj);
+
+    int w = bitmap->width;
+    int h = bitmap->height;
+
+    for (int y = 0; y < h; y++)
+    for (int x = 0; x < w; x++)
+    {
+        int i = x + y * w;
+        float z = zbuffer[i];
+        zlvec3 sp = (zlvec3){ (float)x, (float)y, z };
+        zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
+        zlvec3 world = _ZlNdcToWorld(ndc, viewi, proji);
+        float dist = _ZlVector3Length(world);
+        float t = _ZlMathLerpInverse(0, maxDist, dist);
+        t = _ZlMathClamp(t, 0, 1);
+        t = 1 - t;
+        pixels[i] = _ZlColorCreateBwFloat(t);
+    }
+}
 static inline void _ZlBitmapApplyDepthInvert(zlbitmap* bitmap)
 {
     float* zbuffer = (float*)bitmap->buffer;
