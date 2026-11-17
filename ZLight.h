@@ -1815,7 +1815,6 @@ static inline void _ZlBitmapApplyDepthAdjusted(zlbitmap* bitmap)
         t = (t + 1) / 2;
         t = 1 - t;
         t *= bitmap->neari;
-        t = 1 - t;
         t = _ZlMathClamp(t, 0, 1);
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
