@@ -1772,6 +1772,7 @@ static inline void _ZlBitmapApplyDepth(zlbitmap* bitmap)
     {
         float t = zbuffer[i];
         t = (t + 1) / 2;
+        t = 1 - t;
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
