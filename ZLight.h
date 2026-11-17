@@ -1804,6 +1804,8 @@ static inline void _ZlBitmapApplyDepthLinear(zlbitmap* bitmap, float maxDist)
 }
 static inline void _ZlBitmapApplyDepthScaled(zlbitmap* bitmap, float scale)
 {
+    // good result with scale 7.0f, near 0.1f and far 100.0f
+
     float* zbuffer = (float*)bitmap->buffer;
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
 
