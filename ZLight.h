@@ -1801,21 +1801,6 @@ static inline void _ZlBitmapApplyDepthLinear(zlbitmap* bitmap, float maxDist)
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
-static inline void _ZlBitmapApplyDepthInvert(zlbitmap* bitmap)
-{
-    float* zbuffer = (float*)bitmap->buffer;
-    uint32_t* pixels = (uint32_t*)bitmap->buffer;
-
-    int size = bitmap->width * bitmap->height;
-
-    for (int i = 0; i < size; i++)
-    {
-        float t = zbuffer[i];
-        t = (t + 1) / 2;
-        t = 1 - t;
-        pixels[i] = _ZlColorCreateBwFloat(t);
-    }
-}
 static inline void _ZlBitmapApplyDepthAdjusted(zlbitmap* bitmap)
 {
     float* zbuffer = (float*)bitmap->buffer;
@@ -3111,7 +3096,6 @@ static inline void ZlBitmapDrawVertex(zlbitmap* bitmap, zlvec3 v0)              
 static inline void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)                               { _ZlBitmapDrawLine(bitmap, v0, v1); }
 static inline void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)                { _ZlBitmapDrawTriangle(bitmap, v0, v1, v2); }
 static inline void ZlBitmapApplyDepth(zlbitmap* bitmap)                                                   { _ZlBitmapApplyDepth(bitmap); }
-static inline void ZlBitmapApplyDepthInvert(zlbitmap* bitmap)                                             { _ZlBitmapApplyDepthInvert(bitmap); }
 static inline void ZlBitmapApplyDepthAdjusted(zlbitmap* bitmap)                                           { _ZlBitmapApplyDepthAdjusted(bitmap); }
 static inline void ZlBitmapApplyDepthAdjustedInvert(zlbitmap* bitmap)                                     { _ZlBitmapApplyDepthAdjustedInvert(bitmap); }
 static inline void ZlBitmapApplyDepthAdjustedInvertDiffuse(zlbitmap* bitmap)                              { _ZlBitmapApplyDepthAdjustedInvertDiffuse(bitmap); }
