@@ -1847,7 +1847,7 @@ static inline zlvec3 _ZlCalcSurPos(zlbitmap* bitmap, zlmat viewi, zlmat proji, i
     zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
     return _ZlNdcToWorld(ndc, viewi, proji);
 }
-static inline void _ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)
+static inline void _ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)
 {
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
 
