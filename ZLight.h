@@ -1664,14 +1664,6 @@ static inline void _ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)
 }
 static inline void _ZlBitmapDrawTriangleSp(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
-    // pushes corners
-    // v0.x = (float)(int)v0.x;
-    // v0.y = (float)(int)v0.y;
-    // v1.x = (float)(int)v1.x;
-    // v1.y = (float)(int)v1.y;
-    // v2.x = (float)(int)v2.x;
-    // v2.y = (float)(int)v2.y;
-
     int maxx = fmaxf(v0.x, fmaxf(v1.x, v2.x));
     int minx = fminf(v0.x, fminf(v1.x, v2.x));
     int maxy = fmaxf(v0.y, fmaxf(v1.y, v2.y));
