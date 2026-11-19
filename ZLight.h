@@ -1664,17 +1664,42 @@ static inline void _ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)
 }
 static inline void _ZlBitmapDrawTriangleSp(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
+    float det = (v1.y - v2.y) * (v0.x - v2.x) - (v1.x - v2.x) * (v0.y - v2.y);
+
+    if (det == 0) return;
+
+    float deti = 1.0f / det;
+
     int maxx = fmaxf(v0.x, fmaxf(v1.x, v2.x));
     int minx = fminf(v0.x, fminf(v1.x, v2.x));
     int maxy = fmaxf(v0.y, fmaxf(v1.y, v2.y));
     int miny = fminf(v0.y, fminf(v1.y, v2.y));
 
+    float d0dx = v0.y - v1.y;
+    float d1dx = v1.y - v2.y;
+    float d2dx = v2.y - v0.y;
+
     for (int y = miny; y <= maxy; y++)
-    for (int x = minx; x <= maxx; x++)
     {
-        if (!_ZlTriangleIsInside(v0, v1, v2, x, y)) continue;
-        float z = _ZlTriangleBarycentric(v0, v1, v2, x, y);
-        _ZlBitmapSetDepth(bitmap, x, y, z);
+        float d0 = (minx - v1.x) * (v0.y - v1.y) - (v0.x - v1.x) * (y - v1.y);
+        float d1 = (minx - v2.x) * (v1.y - v2.y) - (v1.x - v2.x) * (y - v2.y);
+        float d2 = (minx - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
+
+        for (int x = minx; x <= maxx; x++)
+        {
+            bool neg = (d0 < 0) || (d1 < 0) || (d2 < 0);
+            bool pos = (d0 > 0) || (d1 > 0) || (d2 > 0);
+
+            if (!(neg && pos))
+            {
+                float z = (d1 * v0.z + d2 * v1.z + d0 * v2.z) * deti;
+                _ZlBitmapSetDepth(bitmap, x, y, z);
+            }
+
+            d0 += d0dx;
+            d1 += d1dx;
+            d2 += d2dx;
+        }
     }
 }
 static inline void _ZlBitmapDrawTriangleNdc(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
