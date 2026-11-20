@@ -2201,8 +2201,6 @@ static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightDa
 
         if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
 
-        float ndotl;
-
         #define GETPOS(x,y) (positions[(x)+(y)*w])
         zlvec3 surPos = GETPOS(x+0, y+0);
         zlvec3 posDx  = GETPOS(x+1, y+0);
