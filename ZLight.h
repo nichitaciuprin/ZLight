@@ -2154,37 +2154,6 @@ static inline void _ZlApplyLight(zlbitmap* bitmap, _zlLightData* lightData)
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
-static inline void _ZlApplyLightDiffuse(zlbitmap* bitmap, _zlLightData* lightData)
-{
-    uint32_t* pixels = (uint32_t*)bitmap->buffer;
-
-    zlmat viewi = _ZlMatrixInvert(bitmap->view);
-    zlmat proji = _ZlMatrixInvert(bitmap->proj);
-
-    int w = bitmap->width;
-    int h = bitmap->height;
-
-    for (int y = 0; y < h-1; y++)
-    for (int x = 0; x < w-1; x++)
-    {
-        int i = x + y * w;
-
-        if (bitmap->buffer[i] == 1.0f) { bitmap->buffer[i] = 0.0f; continue; }
-
-        zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x,   y);
-        zlvec3 posDx  = _ZlCalcSurPos(bitmap, viewi, proji, x+1, y);
-        zlvec3 posDy  = _ZlCalcSurPos(bitmap, viewi, proji, x,   y+1);
-
-        zlvec3 normal = _ZlTriangleNormal(surPos, posDx, posDy);
-
-        float t = _ZlCalcLightLightData2(surPos, normal, lightData);
-        pixels[i] = _ZlColorCreateBwFloat(t);
-    }
-
-    // hides problem with last row and column
-    for (int y = 0; y < h-1; y++) pixels[(w-1) + y * w] = pixels[(w-2) + y * w];
-    for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
-}
 static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightData)
 {
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
@@ -2281,10 +2250,6 @@ static inline void _ZlLightData1UpdateShadows(void (*draw)(zlbitmap* bitmap))
 static inline void _ZlLightData1ApplyLight(zlbitmap* bitmap)
 {
     _ZlApplyLight(bitmap, &_LightData1_data);
-}
-static inline void _ZlLightData1ApplyLightDiffuse(zlbitmap* bitmap)
-{
-    _ZlApplyLightDiffuse(bitmap, &_LightData1_data);
 }
 static inline void _ZlLightData1ApplyLightDiffuse2(zlbitmap* bitmap)
 {
@@ -3068,7 +3033,6 @@ static inline void ZlLightRemove()                                              
 static inline void ZlLightAdd(zlvec3 pos, float lum)                                                      { _ZlLightData1AddLight(pos, lum); }
 static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap))                                          { _ZlLightData1UpdateShadows(draw); }
 static inline void ZlLightApply(zlbitmap* bitmap)                                                         { _ZlLightData1ApplyLight(bitmap); }
-static inline void ZlLightApplyDiffuse(zlbitmap* bitmap)                                                  { _ZlLightData1ApplyLightDiffuse(bitmap); }
 static inline void ZlLightApplyDiffuse2(zlbitmap* bitmap)                                                 { _ZlLightData1ApplyLightDiffuse2(bitmap); }
 
 // === Extra Draw ===
