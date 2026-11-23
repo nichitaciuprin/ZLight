@@ -3113,8 +3113,6 @@ static inline void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)     
 static inline void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)                { _ZlBitmapDrawTriangle(bitmap, v0, v1, v2); }
 static inline void ZlBitmapApplyDepth(zlbitmap* bitmap)                                                   { _ZlBitmapApplyDepth(bitmap); }
 static inline void ZlBitmapApplyDepthScaled(zlbitmap* bitmap, float scale)                                { _ZlBitmapApplyDepthScaled(bitmap, scale); }
-static inline void ZlBitmapApplyDepthAdjustedInvertDiffuse(zlbitmap* bitmap)                              { _ZlBitmapApplyDepthAdjustedInvertDiffuse(bitmap); }
-static inline void ZlBitmapApplyDepthAdjustedInvertDiffuse2(zlbitmap* bitmap)                             { _ZlBitmapApplyDepthAdjustedInvertDiffuse2(bitmap); }
 static inline void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)                                      { _ZlBitmapApplyDepthScaledDiffuse(bitmap); }
 
 // === Light and Shadow ===
