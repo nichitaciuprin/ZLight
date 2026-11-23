@@ -2027,7 +2027,7 @@ static inline void _ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)
     for (int x = 0; x < w;   x++) pixels[x + (h-1) * w] = pixels[x + (h-2) * w];
 }
 
-static inline float _ZlCalcLight(zlvec3 surPos, float lum, zlvec3 lightPos, float* buffer, zlmat view)
+static inline float _ZlCalcLight1(zlvec3 surPos, float lum, zlvec3 lightPos, float* buffer, zlmat view)
 {
     zlvec3 ndc = _ZlWorldToNdc(surPos, view, _ZL_SHADOW_MAP_PROJ);
 
@@ -2131,7 +2131,7 @@ static inline float _ZlCalcLight3(zlvec3 surPos, zlvec3 surNormal, float lum, zl
 
     return lum / distSqr * ndotl;
 }
-static inline float _ZlCalcLightPoint(zlvec3 surPos, _zlPointLight* light)
+static inline float _ZlCalcLightPoint1(zlvec3 surPos, _zlPointLight* light)
 {
     int sectorId = 0;
     {
@@ -2159,12 +2159,12 @@ static inline float _ZlCalcLightPoint(zlvec3 surPos, _zlPointLight* light)
     {
         switch (sectorId)
         {
-            case 0: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->bufl, light->matl); break; }
-            case 1: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->bufr, light->matr); break; }
-            case 2: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->bufd, light->matd); break; }
-            case 3: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->bufu, light->matu); break; }
-            case 4: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->bufb, light->matb); break; }
-            case 5: { t = _ZlCalcLight(surPos, light->lum, light->pos, light->buff, light->matf); break; }
+            case 0: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->bufl, light->matl); break; }
+            case 1: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->bufr, light->matr); break; }
+            case 2: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->bufd, light->matd); break; }
+            case 3: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->bufu, light->matu); break; }
+            case 4: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->bufb, light->matb); break; }
+            case 5: { t = _ZlCalcLight1(surPos, light->lum, light->pos, light->buff, light->matf); break; }
         }
     }
 
@@ -2248,7 +2248,7 @@ static inline float _ZlCalcLightPoint3(zlvec3 surPos, zlvec3 normal, _zlPointLig
 
     return t;
 }
-static inline float _ZlCalcLightLightData(zlvec3 surPos, _zlLightData* lightData)
+static inline float _ZlCalcLightLightData1(zlvec3 surPos, _zlLightData* lightData)
 {
     float result = 0;
 
@@ -2256,7 +2256,7 @@ static inline float _ZlCalcLightLightData(zlvec3 surPos, _zlLightData* lightData
     {
         _zlPointLight* light = &lightData->lights[i];
 
-        float t = _ZlCalcLightPoint(surPos, light);
+        float t = _ZlCalcLightPoint1(surPos, light);
 
         result =
         result > t ?
@@ -2335,7 +2335,7 @@ static inline void _ZlUpdateShadows(void (*draw)(zlbitmap* bitmap), _zlPointLigh
     _ZlBitmapReset(&bu); draw(&bu);
     _ZlBitmapReset(&bd); draw(&bd);
 }
-static inline void _ZlApplyLight(zlbitmap* bitmap, _zlLightData* lightData)
+static inline void _ZlApplyLight1(zlbitmap* bitmap, _zlLightData* lightData)
 {
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
 
@@ -2358,7 +2358,7 @@ static inline void _ZlApplyLight(zlbitmap* bitmap, _zlLightData* lightData)
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
-static inline void _ZlApplyLightDiffuse2(zlbitmap* bitmap, _zlLightData* lightData)
+static inline void _ZlApplyLight2(zlbitmap* bitmap, _zlLightData* lightData)
 {
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
 
@@ -2516,13 +2516,13 @@ static inline void _ZlLightData1UpdateShadows(void (*draw)(zlbitmap* bitmap))
     for (int i = 0; i < _LightData1_data.lightsc; i++)
         _ZlUpdateShadows(draw, &_LightData1_data.lights[i]);
 }
-static inline void _ZlLightData1ApplyLight(zlbitmap* bitmap)
+static inline void _ZlLightData1ApplyLight1(zlbitmap* bitmap)
 {
-    _ZlApplyLight(bitmap, &_LightData1_data);
+    _ZlApplyLight1(bitmap, &_LightData1_data);
 }
-static inline void _ZlLightData1ApplyLightDiffuse2(zlbitmap* bitmap)
+static inline void _ZlLightData1ApplyLight2(zlbitmap* bitmap)
 {
-    _ZlApplyLightDiffuse2(bitmap, &_LightData1_data);
+    _ZlApplyLight2(bitmap, &_LightData1_data);
 }
 static inline void _ZlLightData1ApplyLight3(zlbitmap* bitmap)
 {
@@ -3304,8 +3304,8 @@ static inline void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)            
 static inline void ZlLightRemove()                                                                        { _ZlLightData1RemoveLight(); }
 static inline void ZlLightAdd(zlvec3 pos, float lum)                                                      { _ZlLightData1AddLight(pos, lum); }
 static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap))                                          { _ZlLightData1UpdateShadows(draw); }
-static inline void ZlLightApply(zlbitmap* bitmap)                                                         { _ZlLightData1ApplyLight(bitmap); }
-static inline void ZlLightApplyDiffuse2(zlbitmap* bitmap)                                                 { _ZlLightData1ApplyLightDiffuse2(bitmap); }
+static inline void ZlLightApply1(zlbitmap* bitmap)                                                        { _ZlLightData1ApplyLight1(bitmap); }
+static inline void ZlLightApply2(zlbitmap* bitmap)                                                        { _ZlLightData1ApplyLight2(bitmap); }
 static inline void ZlLightApply3(zlbitmap* bitmap)                                                        { _ZlLightData1ApplyLight3(bitmap); }
 
 // === Extra Draw ===
