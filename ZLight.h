@@ -1982,9 +1982,10 @@ static inline float _ZlCalcLight2(zlvec3 surPos, zlvec3 surNormal, float lum, zl
 
     float t;
     t = dist1 / dist2;
-    t = t < 1 ? (1 - t) * lum : 0;
+    t = fminf(t, 1.0f);
+    t = 1.0f - t;
 
-    return t * ndotl;
+    return lum * ndotl * t;
 }
 static inline float _ZlCalcLightPoint(zlvec3 surPos, _zlPointLight* light)
 {
