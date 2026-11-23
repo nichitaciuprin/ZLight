@@ -2354,7 +2354,10 @@ static inline void _ZlApplyLight1(zlbitmap* bitmap, _zlLightData* lightData)
 
         zlvec3 surPos = _ZlCalcSurPos(bitmap, viewi, proji, x, y);
 
-        float t = _ZlCalcLightLightData(surPos, lightData);
+        float t = _ZlCalcLightLightData1(surPos, lightData);
+
+        t = _ZlMathClamp(t, 0, 1);
+
         pixels[i] = _ZlColorCreateBwFloat(t);
     }
 }
