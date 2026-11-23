@@ -1714,7 +1714,7 @@ static inline void _ZlBitmapDrawTriangleSp(zlbitmap* bitmap, zlvec3 v0, zlvec3 v
         }
     }
 }
-static inline void _ZlBitmapDrawTriangleSp2Simd(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
+static inline void _ZlBitmapDrawTriangleSpSimd(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
     int maxx = fmaxf(v0.x, fmaxf(v1.x, v2.x));
     int minx = fminf(v0.x, fminf(v1.x, v2.x));
@@ -1823,7 +1823,11 @@ static inline void _ZlBitmapDrawTriangleNdc(zlbitmap* bitmap, zlvec3 v0, zlvec3 
     v1 = _ZlNdcToSp(v1, bitmap->width, bitmap->height);
     v2 = _ZlNdcToSp(v2, bitmap->width, bitmap->height);
 
-    _ZlBitmapDrawTriangleSp(bitmap, v0, v1, v2);
+    #if defined(__SSE2__)
+        _ZlBitmapDrawTriangleSpSimd(bitmap, v0, v1, v2);
+    #else
+        _ZlBitmapDrawTriangleSp(bitmap, v0, v1, v2);
+    #endif
 }
 static inline void _ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
