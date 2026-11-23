@@ -1702,6 +1702,95 @@ static inline void _ZlBitmapDrawTriangleSp(zlbitmap* bitmap, zlvec3 v0, zlvec3 v
         }
     }
 }
+static inline void _ZlBitmapDrawTriangleSp2Simd(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
+{
+    int maxx = fmaxf(v0.x, fmaxf(v1.x, v2.x));
+    int minx = fminf(v0.x, fminf(v1.x, v2.x));
+    int maxy = fmaxf(v0.y, fmaxf(v1.y, v2.y));
+    int miny = fminf(v0.y, fminf(v1.y, v2.y));
+
+    float d0dx = v0.y - v1.y;
+    float d1dx = v1.y - v2.y;
+    float d2dx = v2.y - v0.y;
+
+    float det = (v1.y - v2.y) * (v0.x - v2.x) + (v2.x - v1.x) * (v0.y - v2.y);
+
+    if (det == 0) return;
+
+    float deti = 1.0f / det;
+
+    __m128 zero  = _mm_setzero_ps();
+    __m128 lane  = _mm_setr_ps(0, 1, 2, 3);
+    __m128 step0 = _mm_set1_ps(d0dx * 4);
+    __m128 step1 = _mm_set1_ps(d1dx * 4);
+    __m128 step2 = _mm_set1_ps(d2dx * 4);
+    __m128 z0    = _mm_set1_ps(v0.z);
+    __m128 z1    = _mm_set1_ps(v1.z);
+    __m128 z2    = _mm_set1_ps(v2.z);
+    __m128 vdeti = _mm_set1_ps(deti);
+
+    for (int y = miny; y <= maxy; y++)
+    {
+        int x = minx;
+
+        {
+            float d0 = (x - v1.x) * (v0.y - v1.y) - (v0.x - v1.x) * (y - v1.y);
+            float d1 = (x - v2.x) * (v1.y - v2.y) - (v1.x - v2.x) * (y - v2.y);
+            float d2 = (x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
+
+            __m128 vd0 = _mm_add_ps(_mm_set1_ps(d0), _mm_mul_ps(lane, _mm_set1_ps(d0dx)));
+            __m128 vd1 = _mm_add_ps(_mm_set1_ps(d1), _mm_mul_ps(lane, _mm_set1_ps(d1dx)));
+            __m128 vd2 = _mm_add_ps(_mm_set1_ps(d2), _mm_mul_ps(lane, _mm_set1_ps(d2dx)));
+
+            // 4 pixels per iteration, branchless
+            for (; x + 3 <= maxx; x += 4)
+            {
+                __m128 neg = _mm_or_ps(_mm_or_ps(_mm_cmplt_ps(vd0, zero), _mm_cmplt_ps(vd1, zero)), _mm_cmplt_ps(vd2, zero));
+                __m128 pos = _mm_or_ps(_mm_or_ps(_mm_cmpgt_ps(vd0, zero), _mm_cmpgt_ps(vd1, zero)), _mm_cmpgt_ps(vd2, zero));
+                __m128 outside = _mm_and_ps(neg, pos);
+
+                __m128 z = _mm_mul_ps(_mm_add_ps(_mm_add_ps(
+                                _mm_mul_ps(vd1, z0),
+                                _mm_mul_ps(vd2, z1)),
+                                _mm_mul_ps(vd0, z2)), vdeti);
+
+                float* p   = &bitmap->buffer[x + y * bitmap->width];
+                __m128 old = _mm_loadu_ps(p);
+                __m128 nz  = _mm_min_ps(old, z);
+
+                // keep old where outside, write min where inside
+                _mm_storeu_ps(p, _mm_or_ps(_mm_and_ps(outside, old), _mm_andnot_ps(outside, nz)));
+
+                vd0 = _mm_add_ps(vd0, step0);
+                vd1 = _mm_add_ps(vd1, step1);
+                vd2 = _mm_add_ps(vd2, step2);
+            }
+        }
+        {
+            // evaluated exactly at start of scalar part, so float error does not accumulate across rows
+            float d0 = (x - v1.x) * (v0.y - v1.y) - (v0.x - v1.x) * (y - v1.y);
+            float d1 = (x - v2.x) * (v1.y - v2.y) - (v1.x - v2.x) * (y - v2.y);
+            float d2 = (x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (y - v0.y);
+
+            for (; x <= maxx; x++)
+            {
+                bool neg = (d0 < 0) || (d1 < 0) || (d2 < 0);
+                bool pos = (d0 > 0) || (d1 > 0) || (d2 > 0);
+
+                if (!(neg && pos))
+                {
+                    // d1, d2, d0 are l1, l2, l3 of _ZlTriangleBarycentric before dividing by det
+                    float z = (d1 * v0.z + d2 * v1.z + d0 * v2.z) * deti;
+                    _ZlBitmapSetDepth(bitmap, x, y, z);
+                }
+
+                d0 += d0dx;
+                d1 += d1dx;
+                d2 += d2dx;
+            }
+        }
+    }
+}
 static inline void _ZlBitmapDrawTriangleNdc(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)
 {
     assert(-1 <= v0.x && v0.x <= 1);
