@@ -26,6 +26,10 @@ applications, and to alter it and redistribute it freely, subject to the followi
 #include <float.h>
 #include <math.h>
 
+#if defined(__SSE2__)
+#include <emmintrin.h>
+#endif
+
 #define _ZL_PI 3.14159265358979323846f
 
 #define ZL_LIGHT_MAX_DIST 15
