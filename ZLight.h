@@ -179,6 +179,12 @@ static inline zlvec3 _ZlVector3Normalize(zlvec3 v)
     float length = sqrtf(x + y + z);
     return _ZlVector3Div(v, length);
 }
+static inline zlvec3 _ZlVector3Direction(zlvec3 start, zlvec3 end)
+{
+    zlvec3 diff = _ZlVector3Sub(end, start);
+    zlvec3 dir = _ZlVector3Normalize(diff);
+    return dir;
+}
 static inline zlvec3 _ZlVector3RotateX(zlvec3 v, float rad)
 {
     float sin = sinf(rad);
@@ -2075,7 +2081,7 @@ static inline float _ZlCalcLight2(zlvec3 surPos, zlvec3 surNormal, float lum, zl
 
     int i = x + y * ZL_SHADOW_MAP_SIZE;
 
-    zlvec3 lightDir = _ZlVector3Normalize(_ZlVector3Sub(lightPos, surPos));
+    zlvec3 lightDir = _ZlVector3Direction(surPos, lightPos);
     float ndotl = _ZlVector3Dot(surNormal, lightDir);
     if (ndotl <= 0.0f) return 0.0f;
 
