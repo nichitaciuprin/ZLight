@@ -159,6 +159,14 @@ static inline float _ZlVector3Distance(zlvec3 a, zlvec3 b)
     float z = v.z * v.z;
     return sqrtf(x + y + z);
 }
+static inline float _ZlVector3DistanceSqr(zlvec3 a, zlvec3 b)
+{
+    zlvec3 v = _ZlVector3Sub(a, b);
+    float x = v.x * v.x;
+    float y = v.y * v.y;
+    float z = v.z * v.z;
+    return x + y + z;
+}
 static inline zlvec3 _ZlVector3Normalize(zlvec3 v)
 {
     float x = v.x * v.x;
