@@ -2045,8 +2045,8 @@ static inline float _ZlCalcLight1(zlvec3 surPos, float lum, zlvec3 lightPos, flo
     if (ndc.z < -1.0f) return lum;
     if (ndc.z > +1.0f) return 0.0f;
 
-    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
-    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
+    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
+    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
 
     int i = x + y * ZL_SHADOW_MAP_SIZE;
 
@@ -2076,8 +2076,8 @@ static inline float _ZlCalcLight2(zlvec3 surPos, zlvec3 surNormal, float lum, zl
     if (ndc.z < -1.0f) return lum;
     if (ndc.z > +1.0f) return 0.0f;
 
-    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
-    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
+    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
+    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
 
     int i = x + y * ZL_SHADOW_MAP_SIZE;
 
@@ -2114,8 +2114,8 @@ static inline float _ZlCalcLight3(zlvec3 surPos, zlvec3 surNormal, float lum, zl
     if (ndc.z <= -1.0f) return lum;
     if (ndc.z >= +1.0f) return 0.0f;
 
-    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
-    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1);
+    int x = (+ndc.x + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
+    int y = (-ndc.y + 1.0f) / 2.0f * (ZL_SHADOW_MAP_SIZE - 1) + 0.5f;
 
     int i = x + y * ZL_SHADOW_MAP_SIZE;
 
