@@ -2786,9 +2786,12 @@ static inline void _ZlBitmapExtDrawCross(zlbitmap* bitmap, float color)
     for (int i = 0; i < bitmap->width;  i++) _ZlBitmapSetPixel(bitmap, i, (bitmap->height-1) / 2, color);
     for (int i = 0; i < bitmap->height; i++) _ZlBitmapSetPixel(bitmap, (bitmap->width-1) / 2, i, color);
 }
-static inline void _ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c)
+static inline void _ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c, int scale)
 {
-    #define P(x2, y2) _ZlBitmapSetPixel(bitmap, x+x2, y+y2, 0x00FFFFFF);
+    #define P(x2, y2) \
+        for (int sy = 0; sy < scale; sy++) \
+        for (int sx = 0; sx < scale; sx++) \
+            _ZlBitmapSetPixel(bitmap, x+(x2)*scale+sx, y+(y2)*scale+sy, 0x00FFFFFF);
 
     switch (c)
     {
@@ -3204,22 +3207,22 @@ static inline void _ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c)
 
     #undef P
 }
-static inline void _ZlBitmapExtDrawString(zlbitmap* bitmap, int x, int y, const char* str)
+static inline void _ZlBitmapExtDrawString(zlbitmap* bitmap, int x, int y, const char* str, int scale)
 {
-    if (y > bitmap->height - 5) return;
+    if (y > bitmap->height - 5*scale) return;
 
-    int limit = (bitmap->width - x) / 4;
+    int limit = (bitmap->width - x) / (4*scale);
 
     for (size_t i = 0; i < limit; i++)
     {
         char c = *str;
         if (c == '\0') return;
-        _ZlBitmapExtDrawChar(bitmap, x, y, c);
+        _ZlBitmapExtDrawChar(bitmap, x, y, c, scale);
         str++;
-        x += 4;
+        x += 4*scale;
     }
 }
-static inline void _ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const char* text)
+static inline void _ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const char* text, int scale)
 {
     int x_ = x;
     int y_ = y;
@@ -3230,20 +3233,20 @@ static inline void _ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const ch
 
         if (c == '\0') return;
 
-        if (c == '\n' || x_ > bitmap->width - 3)
+        if (c == '\n' || x_ > bitmap->width - 3*scale)
         {
             text++;
             x_ = x;
-            y_ += 6;
+            y_ += 6*scale;
             continue;
         }
 
-        if (y_ > bitmap->height - 5) return;
+        if (y_ > bitmap->height - 5*scale) return;
 
-        _ZlBitmapExtDrawChar(bitmap, x_, y_, c);
+        _ZlBitmapExtDrawChar(bitmap, x_, y_, c, scale);
 
         text++;
-        x_ += 4;
+        x_ += 4*scale;
     }
 }
 static inline void _ZlBitmapExtDrawGrid(zlbitmap* bitmap)
@@ -3322,6 +3325,6 @@ static inline void ZlBitmapExtDrawGrid(zlbitmap* bitmap)                        
 static inline void ZlBitmapExtDrawPlane(zlbitmap* bitmap)                                                 { _ZlBitmapExtDrawPlane(bitmap); }
 static inline void ZlBitmapExtDrawCube(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale)            { _ZlBitmapExtDrawCube(bitmap, pos, rot, scale); }
 static inline void ZlBitmapExtDrawCubeWire(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale)        { _ZlBitmapExtDrawCubeWire(bitmap, pos, rot, scale); }
-static inline void ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c)                            { _ZlBitmapExtDrawChar(bitmap, x, y, c); }
-static inline void ZlBitmapExtDrawString(zlbitmap* bitmap, int x, int y, const char* str)                 { _ZlBitmapExtDrawString(bitmap, x, y, str); }
-static inline void ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const char* text)                  { _ZlBitmapExtDrawText(bitmap, x, y, text); }
+static inline void ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c, int scale)                 { _ZlBitmapExtDrawChar(bitmap, x, y, c, scale); }
+static inline void ZlBitmapExtDrawString(zlbitmap* bitmap, int x, int y, const char* str, int scale)      { _ZlBitmapExtDrawString(bitmap, x, y, str, scale); }
+static inline void ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const char* text, int scale)       { _ZlBitmapExtDrawText(bitmap, x, y, text, scale); }
