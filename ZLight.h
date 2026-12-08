@@ -1962,7 +1962,7 @@ static inline zlvec3 _ZlCalcSurPos(zlbitmap* bitmap, zlmat viewi, zlmat proji, i
     zlvec3 ndc = _ZlSpToNdc(sp, bitmap->width-1, bitmap->height-1);
     return _ZlNdcToWorld(ndc, viewi, proji);
 }
-static inline void _ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)
+static inline void _ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap, float scale)
 {
     uint32_t* pixels = (uint32_t*)bitmap->buffer;
 
@@ -2009,7 +2009,7 @@ static inline void _ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)
         float t = bitmap->buffer[i];
         t = (t + 1) / 2;
         t = 1 - t;
-        t *= bitmap->neari;
+        t *= scale;
         t = _ZlMathClamp(t, 0, 1);
 
         float ndotl;
@@ -3307,7 +3307,7 @@ static inline void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)     
 static inline void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)                { _ZlBitmapDrawTriangle(bitmap, v0, v1, v2); }
 static inline void ZlBitmapApplyDepth(zlbitmap* bitmap)                                                   { _ZlBitmapApplyDepth(bitmap); }
 static inline void ZlBitmapApplyDepthScaled(zlbitmap* bitmap, float scale)                                { _ZlBitmapApplyDepthScaled(bitmap, scale); }
-static inline void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap)                                      { _ZlBitmapApplyDepthScaledDiffuse(bitmap); }
+static inline void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap, float scale)                         { _ZlBitmapApplyDepthScaledDiffuse(bitmap, scale); }
 
 // === Light and Shadow ===
 static inline void ZlLightRemove()                                                                        { _ZlLightData1RemoveLight(); }
