@@ -3309,6 +3309,7 @@ static inline void ZlBitmapDrawVertex(zlbitmap* bitmap, zlvec3 v0)              
 static inline void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1)                               { _ZlBitmapDrawLine(bitmap, v0, v1); }
 static inline void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2)                { _ZlBitmapDrawTriangle(bitmap, v0, v1, v2); }
 static inline void ZlBitmapApplyDepth(zlbitmap* bitmap)                                                   { _ZlBitmapApplyDepth(bitmap); }
+static inline void ZlBitmapApplyDepthLinear(zlbitmap* bitmap, float maxDist)                              { _ZlBitmapApplyDepthLinear(bitmap, maxDist); }
 static inline void ZlBitmapApplyDepthScaled(zlbitmap* bitmap, float scale)                                { _ZlBitmapApplyDepthScaled(bitmap, scale); }
 static inline void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap, float scale)                         { _ZlBitmapApplyDepthScaledDiffuse(bitmap, scale); }
 
