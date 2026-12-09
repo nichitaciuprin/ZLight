@@ -23,10 +23,10 @@ zlvec3 light = { 0, 1, 0 };
 void Draw(zlbitmap* bitmap)
 {
     ZlBitmapExtDrawPlane(bitmap);
-    ZlBitmapExtDrawCube(bitmap, light, (zlvec3){}, (zlvec3){ 0.2f, 0.2f, 0.2f });
+    ZlBitmapExtDrawCube(bitmap, light, (zlvec3){}, (zlvec3){ 0.1f, 0.1f, 0.1f });
 
-    for (int x = -10; x < 10; x++)
-    for (int z = -10; z < 10; z++)
+    for (int x = -10; x < +10; x++)
+    for (int z = -10; z < +10; z++)
     {
         zlvec3 pos = { (float)x, 0, (float)z };
         zlvec3 rot = { (float)x, (float)z, (float)(x+z) };
@@ -41,22 +41,29 @@ int main()
     SysWindow* window = SysWindowCreate(1000, 250, 512, 512);
     SysWindowSetFormatBw(window);
     SysWindowShow(window);
+
     float time = 0;
 
     while (SysWindowExists(window))
     {
-        ZlBitmapReset(bitmap);
-        zlvec3 eye = { sinf(time)*2, sin(time)+2, cosf(time)*4 };
+        zlvec3 eye = { -1, 1, -2 };
         zlvec3 up = { 0, 1, 0 };
-        ZlBitmapSetViewByTarget(bitmap, eye, light, up);
+        zlvec3 target = { 0, 1, 0 };
+
+        light = (zlvec3){ sinf(time), sinf(time*2)/4+1, cosf(time) };
+
+        ZlBitmapReset(bitmap);
+        ZlBitmapSetViewByTarget(bitmap, eye, target, up);
         Draw(bitmap);
         ZlLightRemove();
-        ZlLightAdd(light, 1);
+        ZlLightAdd(light, 1.0f);
         ZlLightUpdate(Draw);
-        ZlLightApply(bitmap);
+        ZlLightApply3(bitmap);
+
         SysWindowSetPixelsAutoScaleBw1(window, (uint32_t*)bitmap->buffer, bitmap->width, bitmap->height);
         SysWindowUpdate(window);
         SysHelperHaltLoop(20);
+
         time += 0.020f;
     }
 
@@ -68,35 +75,38 @@ api
 --------
 ```c
 // === Core ===
-static inline zlbitmap* ZlBitmapCreate(int width, int height);
-static inline void ZlBitmapDestroy(zlbitmap* bitmap);
-static inline void ZlBitmapReset(zlbitmap* bitmap);
-static inline void ZlBitmapSetViewByEuler(zlbitmap* bitmap, zlvec3 eye, float x, float y, float z);
-static inline void ZlBitmapSetViewByPyr(zlbitmap* bitmap, zlvec3 eye, float pitch, float yaw, float roll);
-static inline void ZlBitmapSetViewByTarget(zlbitmap* bitmap, zlvec3 eye, zlvec3 target, zlvec3 up);
-static inline void ZlBitmapSetProj(zlbitmap* bitmap, float near, float far);
-static inline void ZlBitmapSetPixel(zlbitmap* bitmap, int x, int y, uint32_t color);
-static inline void ZlBitmapDrawVertex(zlbitmap* bitmap, zlvec3 v0);
-static inline void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1);
-static inline void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2);
-static inline void ZlBitmapApplyDepth(zlbitmap* bitmap);
-static inline void ZlBitmapApplyDepthInvert(zlbitmap* bitmap);
-static inline void ZlBitmapApplyDepthAdjusted(zlbitmap* bitmap);
-static inline void ZlBitmapApplyDepthAdjustedInvert(zlbitmap* bitmap);
+zlbitmap* ZlBitmapCreate(int width, int height);
+void ZlBitmapDestroy(zlbitmap* bitmap);
+void ZlBitmapReset(zlbitmap* bitmap);
+void ZlBitmapSetViewByEuler(zlbitmap* bitmap, zlvec3 eye, float x, float y, float z);
+void ZlBitmapSetViewByPyr(zlbitmap* bitmap, zlvec3 eye, float pitch, float yaw, float roll);
+void ZlBitmapSetViewByTarget(zlbitmap* bitmap, zlvec3 eye, zlvec3 target, zlvec3 up);
+void ZlBitmapSetProj(zlbitmap* bitmap, float near, float far);
+void ZlBitmapSetPixel(zlbitmap* bitmap, int x, int y, uint32_t color);
+void ZlBitmapDrawVertex(zlbitmap* bitmap, zlvec3 v0);
+void ZlBitmapDrawLine(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1);
+void ZlBitmapDrawTriangle(zlbitmap* bitmap, zlvec3 v0, zlvec3 v1, zlvec3 v2);
+void ZlBitmapApplyDepth(zlbitmap* bitmap);
+void ZlBitmapApplyDepthLinear(zlbitmap* bitmap, float maxDist);
+void ZlBitmapApplyDepthScaled(zlbitmap* bitmap, float scale);
+void ZlBitmapApplyDepthScaledDiffuse(zlbitmap* bitmap, float scale);
 
 // === Light and Shadow ===
-static inline void ZlLightRemove();
-static inline void ZlLightAdd(zlvec3 pos, float lum);
-static inline void ZlLightUpdate(void (*draw)(zlbitmap* bitmap));
-static inline void ZlLightApply(zlbitmap* bitmap);
-static inline void ZlLightApplyDiffuse(zlbitmap* bitmap);
+void ZlLightRemove();
+void ZlLightAdd(zlvec3 pos, float lum);
+void ZlLightUpdate(void (*draw)(zlbitmap* bitmap));
+void ZlLightApply1(zlbitmap* bitmap);
+void ZlLightApply2(zlbitmap* bitmap);
+void ZlLightApply3(zlbitmap* bitmap);
 
 // === Extra Draw ===
-static inline void ZlBitmapExtDrawGrid(zlbitmap* bitmap);
-static inline void ZlBitmapExtDrawPlane(zlbitmap* bitmap);
-static inline void ZlBitmapExtDrawCube(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale);
-static inline void ZlBitmapExtDrawCubeWire(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale);
-static inline void ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c);
+void ZlBitmapExtDrawGrid(zlbitmap* bitmap);
+void ZlBitmapExtDrawPlane(zlbitmap* bitmap);
+void ZlBitmapExtDrawCube(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale);
+void ZlBitmapExtDrawCubeWire(zlbitmap* bitmap, zlvec3 pos, zlvec3 rot, zlvec3 scale);
+void ZlBitmapExtDrawChar(zlbitmap* bitmap, int x, int y, char c, int scale);
+void ZlBitmapExtDrawString(zlbitmap* bitmap, int x, int y, const char* str, int scale);
+void ZlBitmapExtDrawText(zlbitmap* bitmap, int x, int y, const char* text, int scale);
 ```
 
 how to run
